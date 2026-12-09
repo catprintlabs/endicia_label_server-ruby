@@ -1,5 +1,5 @@
 require 'uri'
-require 'excon'
+require 'net/http'
 require 'digest/md5'
 require 'ox'
 
@@ -94,8 +94,11 @@ module EndiciaLabelServer
       "#{url}#{ROOT_PATH}#{endpoint}"
     end
 
+    # One plain POST of the XML form body; Endicia answers with XML. No
+    # redirects are followed and no status is raised: the parser reads the
+    # ErrorMessage/Status fields out of whatever came back.
     def get_response_stream(path, body)
-      response = Excon.post(build_url(path), body: body, headers: HEADERS)
+      response = Net::HTTP.post(URI(build_url(path)), body, HEADERS)
       StringIO.new(response.body)
     end
 
